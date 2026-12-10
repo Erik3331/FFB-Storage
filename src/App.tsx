@@ -4,11 +4,11 @@ import {isSupabaseConfigured,supabase} from './lib/supabase'
 import type {Product,ProductInput} from './types'
 const demo:Product[]=[
 {id:'1',name:'Cabo USB-C 1m',sku:'CAB-001',category:'Acessórios',price:0,description:'Cabo de carregamento e transferência de dados.',image_url:null,stock:42,min_stock:10,unit:'un.',is_active:true},
-{id:'2',name:'Mouse sem fio',sku:'MOU-002',category:'Periféricos',description:'Mouse óptico sem fio.',image_url:null,stock:18,min_stock:5,unit:'un.',is_active:true},
-{id:'3',name:'Teclado mecânico',sku:'TEC-003',category:'Periféricos',description:'Teclado mecânico compacto.',image_url:null,stock:7,min_stock:8,unit:'un.',is_active:true},
-{id:'4',name:'Hub USB 4 portas',sku:'HUB-004',category:'Acessórios',description:'Expansor USB para quatro dispositivos.',image_url:null,stock:0,min_stock:4,unit:'un.',is_active:true},
-{id:'5',name:'Suporte para notebook',sku:'SUP-005',category:'Acessórios',description:'Suporte ajustável para notebook.',image_url:null,stock:25,min_stock:5,unit:'un.',is_active:true},
-{id:'6',name:'Headset',sku:'AUD-006',category:'Áudio',description:'Headset com microfone integrado.',image_url:null,stock:12,min_stock:4,unit:'un.',is_active:true}]
+{id:'2',name:'Mouse sem fio',sku:'MOU-002',category:'Periféricos',price:0,description:'Mouse óptico sem fio.',image_url:null,stock:18,min_stock:5,unit:'un.',is_active:true},
+{id:'3',name:'Teclado mecânico',sku:'TEC-003',category:'Periféricos',price:0,description:'Teclado mecânico compacto.',image_url:null,stock:7,min_stock:8,unit:'un.',is_active:true},
+{id:'4',name:'Hub USB 4 portas',sku:'HUB-004',category:'Acessórios',price:0,description:'Expansor USB para quatro dispositivos.',image_url:null,stock:0,min_stock:4,unit:'un.',is_active:true},
+{id:'5',name:'Suporte para notebook',sku:'SUP-005',category:'Acessórios',price:0,description:'Suporte ajustável para notebook.',image_url:null,stock:25,min_stock:5,unit:'un.',is_active:true},
+{id:'6',name:'Headset',sku:'AUD-006',category:'Áudio',price:0,description:'Headset com microfone integrado.',image_url:null,stock:12,min_stock:4,unit:'un.',is_active:true}]
 const empty:ProductInput={name:'',sku:'',category:'Acessórios',price:0,description:'',image_url:'',stock:0,min_stock:0,unit:'un.',is_active:true}
 type Modal='product'|'movement'|'login'|null
 export default function App(){
