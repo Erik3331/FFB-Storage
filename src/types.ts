@@ -1,2 +1,2 @@
-export type Product={id:string;name:string;sku:string;category:string;description:string|null;image_url:string|null;stock:number;min_stock:number;unit:string;is_active:boolean;updated_at?:string}
+export type Product={id:string;name:string;sku:string;category:string;price:number;description:string|null;image_url:string|null;stock:number;min_stock:number;unit:string;is_active:boolean;updated_at?:string}
 export type ProductInput=Omit<Product,'id'|'updated_at'>
