@@ -11,7 +11,7 @@ declare v_product public.products;
 begin
  if auth.uid() is null or not public.is_admin() then raise exception 'Acesso não autorizado';end if;
  if p_quantity is null or p_quantity<=0 then raise exception 'A quantidade deve ser maior que zero';end if;
- if p_type not in('entrada','saida') then raise exception 'Tipo de movimentação inválido';end if;
+ if p_type is null or p_type not in('entrada','saida') then raise exception 'Tipo de movimentação inválido';end if;
  update public.products set stock=case when p_type='entrada' then stock+p_quantity else stock-p_quantity end where id=p_product_id and(p_type='entrada'or stock>=p_quantity) returning * into v_product;
  if not found then raise exception 'Produto inexistente ou saldo insuficiente';end if;
  insert into public.stock_movements(product_id,user_id,type,quantity,note) values(p_product_id,auth.uid(),p_type,p_quantity,p_note);
