@@ -1,0 +1,40 @@
+create extension if not exists pgcrypto;
+create table if not exists public.admin_users(user_id uuid primary key references auth.users(id) on delete cascade,created_at timestamptz not null default now());
+create table if not exists public.products(id uuid primary key default gen_random_uuid(),name text not null,sku text not null unique,category text not null,description text,image_url text,stock integer not null default 0 check(stock>=0),min_stock integer not null default 0 check(min_stock>=0),unit text not null default 'un.',is_active boolean not null default true,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table if not exists public.stock_movements(id uuid primary key default gen_random_uuid(),product_id uuid not null references public.products(id),user_id uuid not null references auth.users(id),type text not null check(type in('entrada','saida')),quantity integer not null check(quantity>0),note text,created_at timestamptz not null default now());
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from public.admin_users where user_id=auth.uid()); $$;
+create or replace function public.set_updated_at() returns trigger language plpgsql as $$ begin new.updated_at=now();return new;end;$$;
+drop trigger if exists products_updated_at on public.products;
+create trigger products_updated_at before update on public.products for each row execute function public.set_updated_at();
+create or replace function public.register_stock_movement(p_product_id uuid,p_quantity integer,p_type text,p_note text default null) returns public.products language plpgsql security definer set search_path=public as $$
+declare v_product public.products;
+begin
+ if auth.uid() is null or not public.is_admin() then raise exception 'Acesso não autorizado';end if;
+ if p_quantity is null or p_quantity<=0 then raise exception 'A quantidade deve ser maior que zero';end if;
+ if p_type not in('entrada','saida') then raise exception 'Tipo de movimentação inválido';end if;
+ update public.products set stock=case when p_type='entrada' then stock+p_quantity else stock-p_quantity end where id=p_product_id and(p_type='entrada'or stock>=p_quantity) returning * into v_product;
+ if not found then raise exception 'Produto inexistente ou saldo insuficiente';end if;
+ insert into public.stock_movements(product_id,user_id,type,quantity,note) values(p_product_id,auth.uid(),p_type,p_quantity,p_note);
+ return v_product;
+end;$$;
+alter table public.products enable row level security;
+alter table public.admin_users enable row level security;
+alter table public.stock_movements enable row level security;
+drop policy if exists "Public can read active products" on public.products;
+create policy "Public can read active products" on public.products for select using(is_active or public.is_admin());
+drop policy if exists "Admins can insert products" on public.products;
+create policy "Admins can insert products" on public.products for insert with check(public.is_admin());
+drop policy if exists "Admins can update products" on public.products;
+create policy "Admins can update products" on public.products for update using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "Admins can read admin users" on public.admin_users;
+create policy "Admins can read admin users" on public.admin_users for select using(public.is_admin());
+drop policy if exists "Admins can read movements" on public.stock_movements;
+create policy "Admins can read movements" on public.stock_movements for select using(public.is_admin());
+grant usage on schema public to anon,authenticated;
+grant select on public.products to anon,authenticated;
+grant insert,update on public.products to authenticated;
+grant select on public.admin_users,public.stock_movements to authenticated;
+grant execute on function public.is_admin() to anon,authenticated;
+grant execute on function public.register_stock_movement(uuid,integer,text,text) to authenticated;
+-- Crie o usuario em Authentication > Users e adicione seu UUID:
+-- insert into public.admin_users(user_id) values('UUID-DO-USUARIO');
